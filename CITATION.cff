@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Project Name"
+title: "b34tz"
 version: "0.1.0"
-date-released: "YYYY-MM-DD"
-url: "https://github.com/<owner>/<repo>"
+date-released: "2026-07-09"
+url: "https://github.com/haKC-ai/b34tz"
 authors:
-  - family-names: "<family name>"
-    given-names: "<given name>"
-    affiliation: "<your org>"
+  - family-names: "Kennedy"
+    given-names: "Corian"
+    affiliation: "haKC.ai"
     orcid: ""
 license: MIT

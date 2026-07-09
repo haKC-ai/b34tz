@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- b34tz app: firmware tracker, beat brief generator, and saved-brief crate for the EP-133 K.O. II and EP-136 K.O.-sidekick
+- Fastify server with server-side Anthropic calls, rate limiting, and prompt caps
+- Repo-backed persistence through the GitHub Contents API with local fallback
+- Dockerfile and compose stack
 - Initial project setup with full governance compliance
 
 ## [0.1.0] - 2026-04-06

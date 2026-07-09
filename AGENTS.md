@@ -2,7 +2,7 @@
 
 ## Project Context
 
-<!-- Replace with your project description -->
+b34tz is a self-hosted companion app for the teenage engineering EP-133 K.O. II and EP-136 K.O.-sidekick: firmware tracking, AI-generated beat briefs, and a crate of saved briefs. Node 22, pnpm workspaces, Fastify server, Vite + React 18 frontend. State persists as JSON committed to this repo through the GitHub Contents API.
 
 ## Security Rules
 

@@ -9,5 +9,5 @@ vantacode:
     - "vantacode:governance:ci-cd=\"full\""
     - "vantacode:governance:security=\"full\""
     - "vantacode:governance:code-quality=\"full\""
-  team: "<your-team>"
-  contact: "<your-contact>"
+  team: "haKC-ai"
+  contact: "cory@darkcode.ai"

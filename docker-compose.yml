@@ -1,0 +1,7 @@
+services:
+  b34tz:
+    build: .
+    env_file: .env
+    ports:
+      - "3434:3434"
+    restart: unless-stopped

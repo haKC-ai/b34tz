@@ -12,6 +12,7 @@ RUN pnpm --filter @b34tz/server deploy --prod /srv/server
 
 FROM node:22-slim
 ENV NODE_ENV=production PORT=3434
+RUN npm install -g @anthropic-ai/claude-code
 WORKDIR /app
 COPY --from=build --chown=node:node /srv/server/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/apps/server/src ./apps/server/src

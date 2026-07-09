@@ -4,4 +4,8 @@ services:
     env_file: .env
     ports:
       - "3434:3434"
+    volumes:
+      # subscription credentials + state for the claude cli; needs write
+      # access for session files and oauth token refresh
+      - ${CLAUDE_CONFIG_DIR:-~/.claude}:/home/node/.claude
     restart: unless-stopped

@@ -1,4 +1,8 @@
-const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+import { execFile } from "node:child_process";
+import os from "node:os";
+import { promisify } from "node:util";
+
+const execFileP = promisify(execFile);
 const MODEL = "claude-sonnet-4-6";
 
 export const BEAT_SYSTEM_PROMPT = `You are a beat production coach for a setup consisting of exactly two devices:
@@ -28,31 +32,28 @@ Respond with ONLY valid JSON, no markdown fences, no preamble, matching this exa
 export const FIRMWARE_CHECK_PROMPT =
   'Search the web for the current latest OS firmware versions listed on teenage.engineering/downloads/ep-133 and teenage.engineering/downloads/ep-136. Respond with ONLY valid JSON, no markdown, in this shape: {"ep133": {"version": "x.y.z", "date": "YYYY.MM.DD", "notes": "one line summary of newest changes"}, "ep136": {"version": "x.y.z", "date": "YYYY.MM.DD", "notes": "one line summary"}}';
 
-async function ask({ system, user, tools, maxTokens = 2000 }) {
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) throw new Error("ANTHROPIC_API_KEY not set");
-  const body = {
-    model: MODEL,
-    max_tokens: maxTokens,
-    messages: [{ role: "user", content: user }],
-  };
-  if (system) body.system = system;
-  if (tools) body.tools = tools;
-  const res = await fetch(ANTHROPIC_URL, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": key,
-      "anthropic-version": "2023-06-01",
-    },
-    body: JSON.stringify(body),
+// Runs one prompt through the Claude Code CLI on the logged-in
+// subscription account. System instructions are folded into the user
+// prompt: --append-system-prompt on the OAuth path triggers the CLI's
+// interactive agent loop and hangs past any timeout.
+async function ask({ prompt, allowWebSearch = false, timeout = 120000 }) {
+  const bin = process.env.CLAUDE_BIN || "claude";
+  const args = ["-p", prompt, "--model", MODEL, "--output-format", "json"];
+  if (allowWebSearch) args.push("--allowedTools", "WebSearch");
+  const env = { ...process.env };
+  // With either of these in the child env the CLI bills the API key
+  // instead of the subscription at ~/.claude/.credentials.json
+  delete env.ANTHROPIC_API_KEY;
+  delete env.ANTHROPIC_AUTH_TOKEN;
+  const { stdout } = await execFileP(bin, args, {
+    env,
+    cwd: os.tmpdir(),
+    timeout,
+    maxBuffer: 10 * 1024 * 1024,
   });
-  if (!res.ok) throw new Error(`anthropic api ${res.status}`);
-  const data = await res.json();
-  return (data.content || [])
-    .filter((b) => b.type === "text")
-    .map((b) => b.text)
-    .join("\n");
+  const out = JSON.parse(stdout);
+  if (out.is_error) throw new Error("claude cli: " + (out.result || out.subtype));
+  return out.result || "";
 }
 
 export function parseJson(text) {
@@ -65,16 +66,16 @@ export function parseJson(text) {
 
 export async function beatBrief(vibe) {
   const text = await ask({
-    system: BEAT_SYSTEM_PROMPT,
-    user: `Vibe prompt: "${vibe}"`,
+    prompt: `${BEAT_SYSTEM_PROMPT}\n\nVibe prompt: "${vibe}"`,
   });
   return parseJson(text);
 }
 
 export async function checkFirmware() {
   const text = await ask({
-    user: FIRMWARE_CHECK_PROMPT,
-    tools: [{ type: "web_search_20250305", name: "web_search" }],
+    prompt: FIRMWARE_CHECK_PROMPT,
+    allowWebSearch: true,
+    timeout: 240000,
   });
   return parseJson(text);
 }

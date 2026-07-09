@@ -3,14 +3,14 @@
     "ep133": {
       "version": "2.5.1",
       "date": "2026.07.03",
-      "notes": "fix: crash when cropping long samples, GROUP+PAD shortcut in TEMPO. 2.5 added USB audio in/out, reverse, arpeggiator, 40s mono recording, auto-chop."
+      "notes": "Fixed crash during long sample cropping, restored GROUP+PAD shortcut in TEMPO mode, improved USB audio stability for Android"
     },
     "ep136": {
       "version": "1.0.3",
       "date": "2026.06.01",
-      "notes": "usb midi clock out option, close fx screen with fx button, bug fixes."
+      "notes": "Added USB MIDI clock out option, close FX screen with FX button, bug fixes and performance improvements"
     }
   },
   "installed": {},
-  "checkedAt": null
+  "checkedAt": "2026-07-09 20:39"
 }

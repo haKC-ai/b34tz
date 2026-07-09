@@ -2,7 +2,7 @@
 
 ## Project
 
-b34tz: self-hosted companion for the teenage engineering EP-133 K.O. II and EP-136 K.O.-sidekick. Firmware tracking, AI beat briefs, and a saved-brief crate. Fastify server proxies Anthropic and persists state by committing JSON files back to this repo via the GitHub Contents API.
+b34tz: self-hosted companion for the teenage engineering EP-133 K.O. II and EP-136 K.O.-sidekick. Firmware tracking, AI beat briefs, and a saved-brief crate. Fastify server shells out to the Claude Code CLI on the logged-in subscription account (no API key) and persists state by committing JSON files back to this repo via the GitHub Contents API.
 
 ## Development
 
@@ -25,7 +25,7 @@ pnpm build      # Production build
 
 - `apps/server/src/index.js`: Fastify app, all API routes
 - `apps/server/src/gitstore.js`: local write + GitHub Contents API persistence
-- `apps/server/src/anthropic.js`: Anthropic client, prompts, JSON parse helper
+- `apps/server/src/anthropic.js`: Claude CLI wrapper, prompts, JSON parse helper
 - `apps/server/src/cratename.js`: crate filename generation and validation
 - `apps/web/src/App.jsx`: entire frontend UI
 - `data/firmware.json`: firmware state (seeded, then updated by checks)

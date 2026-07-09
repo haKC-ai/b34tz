@@ -28,13 +28,13 @@
 
 ## About
 
-b34tz tracks firmware for both K.O. devices, turns a vibe prompt into a concrete beat brief scoped to this exact hardware, and keeps a crate of saved briefs. Anthropic calls run server-side so the API key never reaches the browser. Crate and firmware state persist as JSON files committed back to this repo through the GitHub Contents API, so the repo itself is the database. Without a GitHub token it degrades to local-only persistence and shows a "repo sync off" badge.
+b34tz tracks firmware for both K.O. devices, turns a vibe prompt into a concrete beat brief scoped to this exact hardware, and keeps a crate of saved briefs. Model calls run server-side through the Claude Code CLI on your logged-in Claude subscription account, so no API key is involved and nothing model-related reaches the browser. Crate and firmware state persist as JSON files committed back to this repo through the GitHub Contents API, so the repo itself is the database. Without a GitHub token it degrades to local-only persistence and shows a "repo sync off" badge.
 
 ## Prerequisites
 
 - **Node.js 22+**
 - **pnpm 9+**
-- An Anthropic API key
+- **Claude Code CLI**, logged in to a Claude subscription account (`claude` on PATH, or set `CLAUDE_BIN`)
 - Optional: a GitHub fine-grained PAT for repo-backed persistence
 - Optional: Docker with the compose plugin for the container path
 
@@ -53,13 +53,15 @@ cp .env.example .env   # then fill in your keys
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `ANTHROPIC_API_KEY` | yes | Server-side calls for beat briefs and firmware checks |
 | `GITHUB_TOKEN` | no | Commits crate and firmware writes back to the repo. Without it the app runs local-only and shows "repo sync off" |
 | `CRATE_REPO` | yes | Repo used as the datastore, default `haKC-ai/b34tz` |
 | `CRATE_BRANCH` | no | Branch for datastore commits, default `main` |
 | `PORT` | no | Listen port, default `3434` |
+| `CLAUDE_BIN` | no | Path to the Claude Code CLI, default `claude` |
 
 The PAT must be fine-grained and scoped to contents read/write on `haKC-ai/b34tz` only. Don't use a classic token or anything with broader reach.
+
+Model calls go through the Claude Code CLI using the subscription credentials at `~/.claude/.credentials.json`. The server strips `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` from the CLI's environment; if either leaks through, the CLI silently bills the API key instead of the subscription.
 
 ### Run with pnpm
 
@@ -77,7 +79,7 @@ pnpm start   # Production: Fastify serves the built frontend and the API on one 
 docker compose up -d --build
 ```
 
-One service, reads `.env`, listens on port 3434, restarts unless stopped.
+One service, reads `.env`, listens on port 3434, restarts unless stopped. The compose file mounts your `~/.claude` directory (override with `CLAUDE_CONFIG_DIR`) into the container so the CLI inside it uses the same subscription login.
 
 ## Architecture
 
